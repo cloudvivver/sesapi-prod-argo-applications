@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: amarante-service
+  namespace: amarante
+spec:
+  selector:
+    app: amarante
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+    - name: https
+      protocol: TCP
+      port: 443
+      targetPort: 80
+  type: ClusterIP
+
+
+
