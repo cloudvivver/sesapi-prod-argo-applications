@@ -60,7 +60,8 @@ spec:
                 mkdir -p /app/tmp/pids /app/tmp/sockets /app/log
               fi
               mkdir -p /tmp/puma-bench
-              cp config/puma/production.rb /tmp/puma-bench/puma.rb
+              sed "s#require_relative '../../lib/puma_fork_connections'#require '/app/lib/puma_fork_connections'#" \
+                config/puma/production.rb > /tmp/puma-bench/puma.rb
               printf '%s\n' 'activate_control_app "tcp://127.0.0.1:9293", { auth_token: ENV.fetch("PUMA_CONTROL_TOKEN") }' >> /tmp/puma-bench/puma.rb
               exec bundle exec puma -C /tmp/puma-bench/puma.rb
           ports:
