@@ -16,6 +16,7 @@ spec:
       labels:
         app: sidekiq
     spec:
+      terminationGracePeriodSeconds: 60
       affinity:
         podAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -32,14 +33,25 @@ spec:
           command: ["/bin/bash", "-c"]
           args:
             - |
+              if [ -z "${SIDEKIQ_CONCURRENCY+x}" ] || [ -z "$SIDEKIQ_CONCURRENCY" ]; then
+                echo "SIDEKIQ_CONCURRENCY ausente ou vazia; recusando boot" >&2
+                exit 1
+              fi
+              case "$SIDEKIQ_CONCURRENCY" in
+                *[!0-9]*)
+                  echo "SIDEKIQ_CONCURRENCY nao numerica; recusando boot" >&2
+                  exit 1
+                  ;;
+              esac
+              if [ "$SIDEKIQ_CONCURRENCY" -eq 0 ]; then
+                echo "SIDEKIQ_CONCURRENCY igual a zero; recusando boot" >&2
+                exit 1
+              fi
               echo "Aguardando banco de dados..."
               sleep 15
-
-              # Configurar PATH para rbenv
               export PATH="/usr/local/rbenv/shims:/usr/local/rbenv/bin:$PATH"
-
-              echo "Iniciando Sidekiq..."
-              bundle exec sidekiq -C config/sidekiq.yml
+              echo "Iniciando Sidekiq com concorrencia ${SIDEKIQ_CONCURRENCY}"
+              exec bundle exec sidekiq -C config/sidekiq.yml -c "$SIDEKIQ_CONCURRENCY"
           volumeMounts:
             - name: shared-storage
               mountPath: /mnt/compartilhado/cuidar_cantodoburiti_pi
@@ -48,13 +60,18 @@ spec:
                 name: env
             - secretRef:
                 name: app-secrets
+          env:
+            - name: SIDEKIQ_CONCURRENCY
+              value: "5"
+            - name: DATABASE_POOL
+              value: "8"
           resources:
             requests:
-              cpu: "50m"
-              memory: "512Mi"
+              cpu: "100m"
+              memory: "1Gi"
             limits:
               cpu: "500m"
-              memory: "1024Mi"
+              memory: "2Gi"
 
       volumes:
         - name: shared-storage
