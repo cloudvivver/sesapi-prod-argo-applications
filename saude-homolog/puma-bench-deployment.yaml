@@ -22,7 +22,7 @@ spec:
       serviceAccountName: default
       initContainers:
         - name: sync-public-assets
-          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web@sha256:fe598e0e33cac166032e35a17eef510cbb2db5051e60a0d2be21ddaf0a8a7709
+          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web@sha256:f3d14ace07ef5e17c63c83e629b31ab21022c2183731442b291f8bb158fe3c3b
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-c"]
           args:
@@ -34,7 +34,7 @@ spec:
               mountPath: /shared-public
       containers:
         - name: puma-bench
-          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web@sha256:fe598e0e33cac166032e35a17eef510cbb2db5051e60a0d2be21ddaf0a8a7709
+          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web@sha256:f3d14ace07ef5e17c63c83e629b31ab21022c2183731442b291f8bb158fe3c3b
           imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "-c"]
           args:
