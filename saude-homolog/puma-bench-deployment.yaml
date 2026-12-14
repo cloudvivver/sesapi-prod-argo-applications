@@ -85,11 +85,11 @@ spec:
                 name: app-secrets
           env:
             - name: WEB_CONCURRENCY
-              value: "3"
+              value: "0"
             - name: RAILS_MAX_THREADS
-              value: "8"
+              value: "4"
             - name: DATABASE_POOL
-              value: "35"
+              value: "6"
             - name: DATABASE_PROD
               value: "saude_devel_pi"
             - name: REDIS_DB
