@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: puma-bench
+  namespace: saude-homolog
+  labels:
+    app: puma-bench
+    environment: homolog
+spec:
+  type: ClusterIP
+  selector:
+    app: puma-bench
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
