@@ -64,21 +64,27 @@ class SidekiqAffinityTest(unittest.TestCase):
         self.assertEqual(term["topologyKey"], "kubernetes.io/hostname")
         self.assertEqual(term["labelSelector"]["matchLabels"]["app"], "barras")
 
-    def test_concorrencia_e_recursos_permanecem(self):
+    def test_fase1_concorrencia_pool_e_grace(self):
         deploy, container = sidekiq()
         script = container["args"][0]
+        env = {item["name"]: item["value"] for item in container["env"]}
         self.assertEqual(deploy["spec"]["replicas"], 1)
         self.assertEqual(container["image"], IMAGE)
-        self.assertEqual(container["resources"]["requests"]["cpu"], "50m")
-        self.assertEqual(container["resources"]["requests"]["memory"], "768Mi")
+        self.assertEqual(env["SIDEKIQ_CONCURRENCY"], "5")
+        self.assertEqual(env["DATABASE_POOL"], "8")
+        self.assertIn("exec bundle exec sidekiq -C config/sidekiq.yml -c", script)
+        self.assertEqual(container["resources"]["requests"]["cpu"], "100m")
+        self.assertEqual(container["resources"]["requests"]["memory"], "1Gi")
         self.assertEqual(container["resources"]["limits"]["cpu"], "500m")
-        self.assertEqual(container["resources"]["limits"]["memory"], "1536Mi")
-        self.assertIn("bundle exec sidekiq -C config/sidekiq.yml", script)
-        self.assertNotIn("-c ", script)
-        names = [item["name"] for item in container.get("env", [])]
-        self.assertNotIn("SIDEKIQ_CONCURRENCY", names)
+        self.assertEqual(container["resources"]["limits"]["memory"], "2Gi")
+        self.assertEqual(deploy["spec"]["template"]["spec"]["terminationGracePeriodSeconds"], 60)
         claim = deploy["spec"]["template"]["spec"]["volumes"][0]["persistentVolumeClaim"]["claimName"]
         self.assertEqual(claim, "s3-storage-pvc")
+        config = load(ROOT / "barras" / "env-configmap.yaml")
+        self.assertEqual(config["data"]["DATABASE_POOL"], "20")
+        web = WEB.read_text()
+        self.assertNotIn("SIDEKIQ_CONCURRENCY", web)
+        self.assertNotIn("terminationGracePeriodSeconds", web)
 
     def test_web_nao_ganha_a_affinity_do_sidekiq(self):
         text = WEB.read_text()
