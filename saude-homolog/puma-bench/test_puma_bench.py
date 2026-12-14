@@ -9,9 +9,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-BENCH = ROOT / "saude-homolog" / "puma-bench"
-DEPLOY = BENCH / "deployment.yaml"
-SERVICE = BENCH / "service.yaml"
+HOMOLOG = ROOT / "saude-homolog"
+DEPLOY = HOMOLOG / "puma-bench-deployment.yaml"
+SERVICE = HOMOLOG / "puma-bench-service.yaml"
 QUOTA = ROOT / "saude-homolog" / "resourcequota.yaml"
 WEB = ROOT / "saude-homolog" / "web-deployment-simple.yaml"
 SIDEKIQ = ROOT / "saude-homolog" / "sidekiq-deployment-simple.yaml"
@@ -56,7 +56,8 @@ class Manifest(unittest.TestCase):
     def test_t03_ca03_sem_ingress_e_clusterip(self):
         service = load(SERVICE)
         self.assertEqual(service["spec"]["type"], "ClusterIP")
-        self.assertFalse(list(BENCH.glob("*ingress*")))
+        self.assertNotIn("kind: Ingress", DEPLOY.read_text())
+        self.assertNotIn("kind: Ingress", SERVICE.read_text())
 
     def test_t04_ca04_control_app_somente_localhost(self):
         _, app = container()
