@@ -90,7 +90,7 @@ spec:
             - name: RAILS_MAX_THREADS
               value: "8"
             - name: DATABASE_POOL
-              value: "35"
+              value: "10"
             - name: DATABASE_PROD
               value: "saude_devel_pi"
             - name: REDIS_DB

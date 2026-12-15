@@ -1,0 +1,74 @@
+# Artefato local. Nao sincronizar pelo Argo e nao aplicar sem aprovacao.
+# Imagem k6: pendente de aprovacao institucional e de digest real.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: puma-k6-
+  namespace: saude-homolog
+  labels:
+    app: puma-k6
+    environment: homolog
+    cuidarp.experiment: puma-k6
+  annotations:
+    cuidarp.image-approved: "false"
+    cuidarp.k6-script: experimental/puma-k6/bench.js
+    cuidarp.k6-script-sha256: sha256:4f9174f4897688332916e609ca0589995e0d7e014b7eafc08a50f50e49cd9be7
+    cuidarp.quota-snapshot: "2026-12-14T21:48:00Z"
+spec:
+  parallelism: 1
+  completions: 1
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: puma-k6
+        environment: homolog
+        cuidarp.experiment: puma-k6
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: puma-bench
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: k6
+          image: PENDING_APPROVAL/k6@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          args: ["run", "--address", "", "/scripts/bench.js"]
+          env:
+            - name: K6_MODE
+              value: smoke
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 1000m
+              memory: 2048Mi
+            limits:
+              cpu: 2000m
+              memory: 3072Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
