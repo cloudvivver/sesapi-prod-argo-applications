@@ -162,8 +162,18 @@ class ManifestTests(unittest.TestCase):
     def test_interrupt_requires_identity(self):
         text = (ROOT / "interrupt.sh").read_text()
         self.assertNotIn("kubectl", text)
-        for field in ("JOB_NAME", "JOB_UID", "JOB_NAMESPACE", "ROUND_ID"):
-            self.assertIn(field, text)
+        self.assertIn("exit 2", text)
+        self.assertIn("preconditions.uid", text)
+
+
+class NomesReservadosK6(unittest.TestCase):
+    """K6_DURATION e opcao do proprio k6 e substitui os cenarios do script (Onda 6)."""
+
+    def test_duracao_usa_nome_proprio(self):
+        gate = (ROOT / "gate.py").read_text()
+        for text in (SCRIPT, gate):
+            self.assertNotIn("K6_DURATION", text)
+            self.assertIn("BENCH_DURATION", text)
 
 
 if __name__ == "__main__":

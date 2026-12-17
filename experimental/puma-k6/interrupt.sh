@@ -1,22 +1,5 @@
 #!/bin/sh
-# Confere a identidade e nao exclui nada.
+# No live adapter is approved. Do not print an unverified identity as confirmed.
 set -eu
-: "${JOB_NAME:?informe JOB_NAME}"
-: "${JOB_UID:?informe JOB_UID}"
-: "${JOB_NAMESPACE:?informe JOB_NAMESPACE}"
-: "${ROUND_ID:?informe ROUND_ID}"
-
-if [ "$JOB_NAMESPACE" != "saude-homolog" ]; then
-  echo "namespace divergente" >&2
-  exit 2
-fi
-case "$JOB_NAME" in
-  puma-k6-*) ;;
-  *)
-    echo "nome divergente" >&2
-    exit 2
-    ;;
-esac
-printf 'identidade confirmada name=%s uid=%s namespace=%s round=%s\n' \
-  "$JOB_NAME" "$JOB_UID" "$JOB_NAMESPACE" "$ROUND_ID"
-printf 'exclusao nao executada\n'
+printf '%s\n' 'Interrupcao real bloqueada: adaptador Kubernetes e ensaio operacional pendentes. interrupt.py aceita transporte injetado; stop_request usa preconditions.uid.' >&2
+exit 2

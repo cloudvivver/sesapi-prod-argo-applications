@@ -12,7 +12,7 @@ metadata:
   annotations:
     cuidarp.image-approved: "false"
     cuidarp.k6-script: experimental/puma-k6/bench.js
-    cuidarp.k6-script-sha256: sha256:4f9174f4897688332916e609ca0589995e0d7e014b7eafc08a50f50e49cd9be7
+    cuidarp.k6-script-sha256: sha256:21dd135d26a387618d974aeccb4d51b7b169fc3e58e47f4e6196904fa3b398d6
     cuidarp.quota-snapshot: "2026-12-14T21:48:00Z"
 spec:
   parallelism: 1
