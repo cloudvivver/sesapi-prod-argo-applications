@@ -28,7 +28,7 @@ spec:
                     app: caps
       containers:
         - name: sidekiq
-          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-257
+          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-263
           imagePullPolicy: Always
           command: ["/bin/bash", "-c"]
           args:

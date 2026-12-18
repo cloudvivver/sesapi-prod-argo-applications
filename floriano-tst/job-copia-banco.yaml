@@ -1,0 +1,79 @@
+# Copia cuidar_floriano_pi (somente leitura) para tst_cuidar_floriano_pi (precisa estar vazio).
+# Roda no namespace floriano para usar o app-secrets existente.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: copia-banco-tst
+  namespace: floriano
+  labels:
+    app: copia-banco-tst
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 10800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: copia-banco-tst
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      containers:
+        - name: copia
+          image: postgres:16
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -uo pipefail
+              ORIGEM=cuidar_floriano_pi
+              DESTINO=tst_cuidar_floriano_pi
+              n=$(psql -d "$DESTINO" -At -c "select count(*) from pg_class where relnamespace not in ('pg_catalog'::regnamespace,'information_schema'::regnamespace,'pg_toast'::regnamespace)") || exit 1
+              [ "$n" = "0" ] || { echo "ABORTADO: $DESTINO nao esta vazio ($n objetos)"; exit 1; }
+
+              echo "$(date '+%T') dump de $ORIGEM"
+              PGOPTIONS="-c default_transaction_read_only=on" pg_dump -Fd -j 2 -f /trabalho/dump -d "$ORIGEM" || exit 1
+              echo "$(date '+%T') dump concluido: $(du -sh /trabalho/dump | cut -f1)"
+
+              echo "$(date '+%T') restore em $DESTINO"
+              pg_restore -j 2 -d "$DESTINO" /trabalho/dump > /trabalho/restore.log 2>&1
+              rc=$?
+              echo "$(date '+%T') restore terminou rc=$rc, erros: $(grep -c 'error:' /trabalho/restore.log)"
+              grep -A1 'error:' /trabalho/restore.log | head -40
+
+              echo "--- contagem de objetos (origem x destino)"
+              q="select relkind, count(*) from pg_class where relnamespace not in ('pg_catalog'::regnamespace,'information_schema'::regnamespace,'pg_toast'::regnamespace) group by 1 order by 1"
+              diff <(psql -d "$ORIGEM" -At -c "$q") <(psql -d "$DESTINO" -At -c "$q") && echo "objetos iguais"
+              echo "$(date '+%T') FIM rc=$rc"
+          env:
+            - name: PGHOST
+              value: db-viverdb.cb8m6qcy2cyh.sa-east-1.rds.amazonaws.com
+            - name: PGSSLMODE
+              value: require
+            - name: TZ
+              value: America/Sao_Paulo
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DATABASE_USERNAME
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: DATABASE_PASSWORD
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+              ephemeral-storage: "8Gi"
+            limits:
+              cpu: "1"
+              memory: "1Gi"
+              ephemeral-storage: "20Gi"
+          volumeMounts:
+            - name: trabalho
+              mountPath: /trabalho
+      volumes:
+        - name: trabalho
+          emptyDir:
+            sizeLimit: 20Gi

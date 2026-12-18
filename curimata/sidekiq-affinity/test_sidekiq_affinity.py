@@ -9,7 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 DEPLOY = ROOT / "curimata" / "sidekiq-deployment.yaml"
 WEB = ROOT / "curimata" / "web-deployment.yaml"
-IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-257"
+IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-263"
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
