@@ -23,6 +23,11 @@ data:
 
       access_log /var/log/nginx/access.log pageview;
 
+      # Instrumentação temporária (ENG-11): tempo por requisição, SEM query string ($uri).
+      # Arquivo separado: o nginx-log-processor lê só access.log e não é afetado.
+      log_format timing '$time_iso8601|$request_method|$uri|$status|$request_time|$upstream_response_time|$body_bytes_sent|$request_length';
+      access_log /var/log/nginx/timing.log timing;
+
       sendfile        on;
       keepalive_timeout  65;
 
