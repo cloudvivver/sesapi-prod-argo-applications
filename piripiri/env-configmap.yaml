@@ -38,7 +38,7 @@ data:
   DATABASE_BI_SESAPI: ""
 
   # Database Connection Pool (optimized for RDS Proxy)
-  DATABASE_POOL: "35"
+  DATABASE_POOL: "16" # 2x threads Puma (RAILS_MAX_THREADS=8); medição 22/12: ~9,5 conexões abertas por processo; era "35"
   DATABASE_TIMEOUT: "5000"
   DATABASE_CHECKOUT_TIMEOUT: "120000"
   DATABASE_REAPING_FREQUENCY: "60"
@@ -51,8 +51,6 @@ data:
   # Rails Application Settings (PIRIPIRI - Ambiente Principal - Otimizado)
   RAILS_MAX_THREADS: "8"
   WEB_CONCURRENCY: "2" # era "3": cada worker chega a 2,6-3 GB e 3 workers esbarram no limite de 8Gi do pod (OOM de cgroup)
-  PUMA_WORKER_MEMORY_LIMIT: "3221225472" # SEM EFEITO hoje: puma_worker_killer não está no Gemfile. Só o limite do pod barra
-  SIDEKIQ_CONCURRENCY: "15"
   RAILS_SERVE_STATIC_FILES: "true"
   RAILS_STATIC_CACHE_CONTROL: "public, max-age=31536000, immutable"
 

@@ -76,7 +76,7 @@ class SidekiqAffinityTest(unittest.TestCase):
         self.assertEqual(container["resources"]["limits"]["memory"], "3Gi")
         self.assertEqual(deploy["spec"]["template"]["spec"]["terminationGracePeriodSeconds"], 60)
         config = load(ROOT / "piripiri" / "env-configmap.yaml")
-        self.assertEqual(config["data"]["DATABASE_POOL"], "35")
+        self.assertEqual(config["data"]["DATABASE_POOL"], "16")
         web = WEB.read_text()
         self.assertNotIn("SIDEKIQ_CONCURRENCY", web)
 
