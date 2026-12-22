@@ -24,7 +24,7 @@ data:
 
   # Database Connection Pool (optimized for RDS Proxy)
   # RDS Proxy config: max_connections=100%, max_idle=50%, borrow_timeout=120s
-  DATABASE_POOL: "20"                      # Max connections per pod
+  DATABASE_POOL: "12"                      # 2x RAILS_MAX_THREADS (6); era "20". Medição de 22/12 (Piripiri): conexões abertas ~1,2x threads
   DATABASE_TIMEOUT: "30000"                # 30s query timeout (checagem prescrição ~7s+)
   DATABASE_CHECKOUT_TIMEOUT: "120000"      # 120s checkout timeout (matches RDS Proxy)
   DATABASE_REAPING_FREQUENCY: "60"         # Clean idle connections every 60s
@@ -37,6 +37,9 @@ data:
   # Rails Application Settings
   RAILS_MAX_THREADS: "6"
   WEB_CONCURRENCY: "2"
+  # jemalloc 5.1.0 ja esta ativo na imagem (LD_PRELOAD). MALLOC_ARENA_MAX e do glibc e nao vale sob jemalloc; o equivalente e narenas.
+  # Teste ENG-13 (variante A1), proposta em programa-otimizacao-cuidarpi/artefatos/onda7/propostas/jemalloc-malloc-conf-teste-homolog.md. Reverter: remover a linha.
+  MALLOC_CONF: "narenas:2"
   PUMA_WORKER_MEMORY_LIMIT: "3221225472" # 3Gi - reinicia worker automaticamente se ultrapassar
   SIDEKIQ_CONCURRENCY: "2"
   RAILS_LOG_TO_STDOUT: "true"
