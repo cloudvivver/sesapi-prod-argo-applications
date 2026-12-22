@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEPLOY = ROOT / "cantodoburiti" / "sidekiq-deployment.yaml"
 WEB = ROOT / "cantodoburiti" / "web-deployment.yaml"
 
-IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-264"
+IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-266"
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
