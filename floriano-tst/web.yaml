@@ -16,7 +16,7 @@ spec:
       automountServiceAccountToken: false
       initContainers:
         - name: migrate
-          image: &img 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-266
+          image: &img 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-267
           command: ["/bin/bash", "-c"]
           args: ["export PATH=/usr/local/rbenv/shims:/usr/local/rbenv/bin:$PATH; mkdir -p app/tmp/pids app/tmp/sockets; bundle exec rake db:migrate"]
           envFrom: &env
