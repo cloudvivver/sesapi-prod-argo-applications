@@ -6,7 +6,7 @@ metadata:
 spec:
   hard:
     requests.cpu: "5"
-    requests.memory: "12Gi"
+    requests.memory: "20Gi"
     limits.cpu: "22"
-    limits.memory: "40Gi"
-    pods: "10"
+    limits.memory: "48Gi"
+    pods: "14"
