@@ -9,7 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 DEPLOY = ROOT / "elesbaoveloso" / "sidekiq-deployment.yaml"
 WEB = ROOT / "elesbaoveloso" / "web-deployment.yaml"
-IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-267"
+IMAGE = "961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-268"
 
 
 class UniqueKeyLoader(yaml.SafeLoader):

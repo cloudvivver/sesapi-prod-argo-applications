@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
         - name: sidekiq
-          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-267
+          image: 961341521437.dkr.ecr.sa-east-1.amazonaws.com/saude-publica-web:master-268
           command: ["/bin/bash", "-c"]
           args:
             - |
