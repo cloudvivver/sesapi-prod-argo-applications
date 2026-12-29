@@ -1,0 +1,28 @@
+# ConfigMap do controller ingress-nginx (vale para o cluster inteiro). Nenhum app do Argo CD o
+# gerencia: aplicar à mão com `kubectl apply -f ingress-nginx/configmap.yaml`.
+# Reaplicar o manifesto original do ingress-nginx apaga estas chaves.
+#
+# Limite de ritmo para clientes automatizados (user-agent exatamente "node") nas rotas pesadas
+# de todos os ambientes. Navegadores não são afetados (chave vazia não é contada).
+# rate=20r/m por IP e POR RÉPLICA do controller (3 réplicas: até ~60/min). Excedente espera
+# na fila (burst=20); acima disso, 503.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingress-nginx-controller
+  namespace: ingress-nginx
+  labels:
+    app.kubernetes.io/component: controller
+    app.kubernetes.io/instance: ingress-nginx
+    app.kubernetes.io/name: ingress-nginx
+    app.kubernetes.io/part-of: ingress-nginx
+    app.kubernetes.io/version: 1.13.3
+data:
+  http-snippet: |
+    map "$host|$http_user_agent|$uri" $cliente_node_key {
+      default "";
+      "~^(cuidarpi\.[a-z0-9-]+|cetea|homolog|treinamento|dev)\.saude\.pi\.gov\.br\|node\|/(lab/solicitacao_exame/|inh/prontuario_eletronico)" $binary_remote_addr;
+    }
+    limit_req_zone $cliente_node_key zone=cliente_node:1m rate=20r/m;
+  location-snippet: |
+    limit_req zone=cliente_node burst=20;
